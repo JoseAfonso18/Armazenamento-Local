@@ -1,0 +1,57 @@
+PROBLEMA IDENTIFICADO: "ele não adiciona a despesa"
+
+POSSÍVEIS CAUSAS:
+
+1. **PROBLEMA NO BANCO DE DADOS:**
+   - SQLite não está sendo inicializado corretamente
+   - Tabela não está sendo criada
+   - Permissões de escrita no dispositivo
+
+2. **PROBLEMA NA VALIDAÇÃO:**
+   - Campo de valor não está sendo validado corretamente
+   - Conversão de string para double falhando
+   - Validação de campos vazios
+
+3. **PROBLEMA NA INTERFACE:**
+   - Botão "Adicionar" não está sendo clicado
+   - Dialog não está fechando
+   - Estado não está sendo atualizado
+
+4. **PROBLEMA NO FLUXO:**
+   - Método addExpense não está sendo chamado
+   - Exceção sendo capturada silenciosamente
+   - setState não está sendo executado
+
+SOLUÇÕES IMPLEMENTADAS:
+
+✅ **Validação melhorada** - Campos obrigatórios e valor numérico
+✅ **Tratamento de erros** - Try/catch com mensagens específicas
+✅ **Verificação de resultado** - Confirma se inserção foi bem-sucedida
+✅ **Feedback visual** - SnackBars para sucesso e erro
+✅ **Logs de debug** - Para identificar onde está falhando
+
+PRÓXIMOS PASSOS:
+
+1. Testar o aplicativo com valores válidos
+2. Verificar se há erros no console do navegador
+3. Confirmar se o banco SQLite está funcionando
+4. Testar com diferentes tipos de entrada
+
+INSTRUÇÕES PARA TESTE:
+
+1. Abra o aplicativo no navegador
+2. Clique no botão + para adicionar despesa
+3. Preencha:
+   - Descrição: "Teste"
+   - Valor: "10.50" (números e vírgula)
+   - Data: deixe a atual
+4. Clique em "Adicionar"
+5. Verifique se aparece mensagem de sucesso
+6. Verifique se a despesa aparece na lista
+
+SE AINDA NÃO FUNCIONAR:
+
+- Abra o console do navegador (F12)
+- Procure por mensagens de erro
+- Verifique se há erros de JavaScript/Dart
+- Teste com valores mais simples (ex: "10" em vez de "10.50")

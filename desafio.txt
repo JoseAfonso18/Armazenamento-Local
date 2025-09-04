@@ -1,0 +1,87 @@
+ESTRATÉGIA PARA RESOLUÇÃO DE CONFLITOS DE DADOS OFFLINE-FIRST
+
+CENÁRIO ANALISADO:
+- Usuário edita uma despesa offline (almoço de R$25 para R$50)
+- Mesma despesa é excluída por ele em outro dispositivo online
+- Aplicativo local tenta sincronizar com a nuvem
+
+ESTRATÉGIA ESCOLHIDA: "ÚLTIMA MODIFICAÇÃO VENCE" (Last Write Wins)
+
+IMPLEMENTAÇÃO PROPOSTA:
+
+1. METADADOS DE SINCRONIZAÇÃO:
+   - Cada registro deve ter campos adicionais:
+     * last_modified: timestamp da última modificação
+     * device_id: identificador único do dispositivo
+     * sync_status: "synced", "pending", "conflict"
+     * version: número de versão para controle de concorrência
+
+2. ALGORITMO DE RESOLUÇÃO:
+   - Ao sincronizar, comparar timestamps de last_modified
+   - O registro com timestamp mais recente prevalece
+   - Em caso de empate, usar device_id como critério de desempate
+
+3. FLUXO DE SINCRONIZAÇÃO:
+   a) Aplicativo detecta conexão com internet
+   b) Envia todas as alterações pendentes para a nuvem
+   c) Recebe alterações da nuvem
+   d) Para cada registro:
+      - Se não há conflito: aplicar alteração
+      - Se há conflito: aplicar estratégia "última modificação vence"
+      - Se registro foi excluído na nuvem mas modificado localmente:
+        * Verificar se modificação local é mais recente
+        * Se sim: restaurar registro com modificação local
+        * Se não: manter exclusão
+
+4. NOTIFICAÇÃO AO USUÁRIO:
+   - Exibir lista de conflitos resolvidos automaticamente
+   - Permitir que usuário revise e reverta decisões se necessário
+   - Manter histórico de resoluções para auditoria
+
+VANTAGENS DA ESTRATÉGIA:
+
+✅ Simplicidade de implementação
+✅ Resolução automática sem intervenção do usuário
+✅ Consistência garantida entre dispositivos
+✅ Baixa latência na sincronização
+✅ Funciona bem para a maioria dos casos de uso
+
+DESVANTAGENS:
+
+❌ Pode perder alterações importantes do usuário
+❌ Não considera a "importância" da alteração
+❌ Pode criar confusão se usuário não entender o que aconteceu
+❌ Requer boa conectividade para sincronização frequente
+
+ALTERNATIVAS CONSIDERADAS:
+
+1. "MERGE INTELIGENTE":
+   - Analisar o tipo de alteração (valor vs descrição vs data)
+   - Aplicar regras específicas para cada campo
+   - Mais complexo mas mais preciso
+
+2. "RESOLUÇÃO MANUAL":
+   - Detectar conflitos e pedir ao usuário para decidir
+   - Máximo controle mas pode interromper o fluxo
+
+3. "HISTÓRICO DE ALTERAÇÕES":
+   - Manter todas as versões e permitir rollback
+   - Máxima flexibilidade mas aumenta complexidade
+
+JUSTIFICATIVA DA ESCOLHA:
+
+Para um aplicativo de controle de gastos de viagem, a estratégia "última modificação vence" é a mais adequada porque:
+
+1. A maioria dos conflitos envolve alterações simples (valor, descrição)
+2. O usuário geralmente trabalha em um dispositivo por vez
+3. A rapidez da sincronização é mais importante que a precisão absoluta
+4. A simplicidade reduz bugs e melhora a experiência do usuário
+5. Pode ser implementada rapidamente e refinada posteriormente
+
+RECOMENDAÇÕES PARA IMPLEMENTAÇÃO FUTURA:
+
+1. Implementar logs detalhados de sincronização
+2. Adicionar opção para usuário escolher estratégia de resolução
+3. Implementar notificações push para conflitos críticos
+4. Criar dashboard de status de sincronização
+5. Adicionar backup automático antes de sincronizações
